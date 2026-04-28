@@ -22,11 +22,15 @@ const props = defineProps({
   },
   width: {
     type: Number,
-    default: 800
+    default: 500
   },
   height: {
     type: Number,
-    default: 600
+    default: 500
+  },
+  scale: {
+    type: Number,
+    default: 0.5
   }
 })
 
@@ -50,6 +54,12 @@ const motionGroups = {
   flickDown: 'FlickDown',
   flickBody: 'Flick@Body'
 }
+
+watch(() => props.scale, (newScale) => {
+  if (model) {
+    model.scale.set(newScale)
+  }
+})
 
 onMounted(async () => {
   await initPixi()
@@ -88,11 +98,11 @@ async function loadModel() {
       handleHit(hitAreas)
     })
 
-    model.scale.set(0.8)
+    model.scale.set(props.scale)
     model.x = app.screen.width / 2
-    model.y = app.screen.height / 2 + 100
+    model.y = app.screen.height / 2 + 80
     
-    model.anchor.set(0.5, 0.5)
+    model.anchor.set(0.5, 0.6)
 
     app.stage.addChild(model)
     

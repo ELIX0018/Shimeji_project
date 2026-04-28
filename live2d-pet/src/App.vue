@@ -29,8 +29,9 @@
         <Live2DModel 
           ref="live2dRef"
           :model-path="modelPath"
-          :width="800"
-          :height="700"
+          :width="modelWidth"
+          :height="modelHeight"
+          :scale="modelScale"
           @model-loaded="onModelLoaded"
           @tap="onTap"
           @flick="onFlick"
@@ -85,10 +86,40 @@ import { petStore, startAutoAttentionSystem, stopAutoAttentionSystem } from './s
 const live2dRef = ref(null)
 const modelPath = ref('/live2d/hiyori_free_t08.model3.json')
 
+const modelWidth = ref(500)
+const modelHeight = ref(500)
+const modelScale = ref(0.55)
+
 const cooldowns = {
   feed: { lastTime: 0, duration: 3000 },
   play: { lastTime: 0, duration: 2000 },
   pet: { lastTime: 0, duration: 1500 }
+}
+
+let resizeTimer = null
+
+function adjustModelSize() {
+  const width = window.innerWidth
+  const height = window.innerHeight
+  
+  const availableHeight = height - 80 - 100
+  const availableWidth = width
+  
+  const minDimension = Math.min(availableWidth, availableHeight, 600)
+  const scale = Math.min(0.6, minDimension / 900)
+  
+  modelWidth.value = Math.min(550, minDimension)
+  modelHeight.value = Math.min(550, minDimension)
+  modelScale.value = scale
+}
+
+function handleResize() {
+  if (resizeTimer) {
+    clearTimeout(resizeTimer)
+  }
+  resizeTimer = setTimeout(() => {
+    adjustModelSize()
+  }, 100)
 }
 
 function isCooldown(action) {
@@ -158,10 +189,13 @@ function pet() {
 }
 
 onMounted(() => {
+  adjustModelSize()
+  window.addEventListener('resize', handleResize)
   startAutoAttentionSystem()
 })
 
 onUnmounted(() => {
+  window.removeEventListener('resize', handleResize)
   stopAutoAttentionSystem()
   if (petStore.attentionTimer) {
     petStore.stopAttentionRequest()
