@@ -11,7 +11,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted, watch } from 'vue'
 import * as PIXI from 'pixi.js'
-import { Live2DModel } from 'pixi-live2d-display'
+import { Live2DModel } from 'pixi-live2d-display/cubism4'
 
 window.PIXI = PIXI
 
